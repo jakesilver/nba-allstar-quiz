@@ -1,0 +1,832 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NBA All-Star Draft Quiz</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    background: #0c1222;
+    background-image:
+      radial-gradient(ellipse at 50% 0%, rgba(29, 78, 216, 0.15) 0%, transparent 60%),
+      radial-gradient(ellipse at 80% 50%, rgba(139, 92, 246, 0.08) 0%, transparent 50%);
+    color: #e2e8f0;
+    min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
+  }
+  .container { max-width: 940px; margin: 0 auto; padding: 24px 20px; }
+
+  /* Header */
+  .header { text-align: center; padding: 20px 0 8px; }
+  .header-icon { font-size: 2.8rem; margin-bottom: 8px; filter: drop-shadow(0 0 20px rgba(251, 146, 60, 0.4)); }
+  h1 {
+    font-size: 2.2rem; font-weight: 900; letter-spacing: -0.03em;
+    background: linear-gradient(135deg, #f97316 0%, #fbbf24 50%, #f97316 100%);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .subtitle { color: #64748b; font-size: 0.9rem; font-weight: 400; margin-top: 4px; }
+
+  /* Cards */
+  .card {
+    background: rgba(30, 41, 59, 0.6);
+    border: 1px solid rgba(148, 163, 184, 0.1);
+    border-radius: 16px;
+    backdrop-filter: blur(12px);
+    padding: 28px;
+  }
+
+  /* Start Screen */
+  .start-screen { text-align: center; padding: 40px 0; }
+  .start-screen .card { max-width: 560px; margin: 0 auto 24px; }
+  .start-screen h2 {
+    font-size: 1.1rem; font-weight: 700; color: #f8fafc; margin-bottom: 12px;
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+  }
+  .start-screen h2::before { content: ''; display: inline-block; width: 24px; height: 2px; background: linear-gradient(90deg, transparent, #f97316); border-radius: 1px; }
+  .start-screen h2::after { content: ''; display: inline-block; width: 24px; height: 2px; background: linear-gradient(90deg, #f97316, transparent); border-radius: 1px; }
+  .start-screen p { color: #94a3b8; margin: 10px 0; font-size: 0.9rem; line-height: 1.6; }
+  .config-section {
+    display: flex; flex-wrap: wrap; gap: 16px; justify-content: center; align-items: center;
+    margin-top: 20px; padding-top: 20px; border-top: 1px solid rgba(148, 163, 184, 0.1);
+  }
+  .config-group {
+    display: flex; align-items: center; gap: 8px;
+    background: rgba(15, 23, 42, 0.5); border: 1px solid rgba(148, 163, 184, 0.1);
+    border-radius: 10px; padding: 8px 14px;
+  }
+  .config-group label { color: #94a3b8; font-size: 0.8rem; font-weight: 500; white-space: nowrap; }
+  .config-group select {
+    padding: 4px 8px; border-radius: 6px; background: #0f172a; color: #e2e8f0;
+    border: 1px solid rgba(148, 163, 184, 0.15); font-size: 0.85rem; font-family: inherit;
+    cursor: pointer;
+  }
+  .config-group select:focus { outline: none; border-color: #f97316; }
+  .config-group input[type="checkbox"] {
+    width: 16px; height: 16px; accent-color: #f97316; cursor: pointer;
+  }
+
+  /* Buttons */
+  button {
+    padding: 10px 20px; border-radius: 10px; border: none; cursor: pointer;
+    font-size: 0.85rem; font-weight: 600; font-family: inherit;
+    transition: all 0.2s ease; position: relative; overflow: hidden;
+  }
+  button:active { transform: scale(0.97); }
+  .btn-start {
+    background: linear-gradient(135deg, #f97316, #ea580c);
+    color: #fff; font-size: 1.1rem; padding: 16px 48px; border-radius: 14px;
+    font-weight: 700; letter-spacing: 0.02em;
+    box-shadow: 0 4px 24px rgba(249, 115, 22, 0.3), 0 0 0 0 rgba(249, 115, 22, 0.4);
+    animation: pulse-glow 2.5s ease-in-out infinite;
+  }
+  @keyframes pulse-glow {
+    0%, 100% { box-shadow: 0 4px 24px rgba(249, 115, 22, 0.3), 0 0 0 0 rgba(249, 115, 22, 0.4); }
+    50% { box-shadow: 0 4px 32px rgba(249, 115, 22, 0.5), 0 0 0 8px rgba(249, 115, 22, 0); }
+  }
+  .btn-start:hover { transform: translateY(-1px); box-shadow: 0 6px 32px rgba(249, 115, 22, 0.5); }
+  .btn-hint { background: rgba(30, 41, 59, 0.8); color: #94a3b8; border: 1px solid rgba(148, 163, 184, 0.15); }
+  .btn-hint:hover { background: rgba(51, 65, 85, 0.8); color: #e2e8f0; border-color: rgba(148, 163, 184, 0.25); }
+  .btn-give-up { background: rgba(127, 29, 29, 0.3); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.2); }
+  .btn-give-up:hover { background: rgba(127, 29, 29, 0.5); }
+  .btn-group { display: flex; gap: 8px; align-items: center; }
+
+  /* Stats Bar */
+  .stats-bar {
+    display: flex; justify-content: space-between; align-items: center;
+    gap: 8px; margin-bottom: 4px; flex-wrap: wrap;
+  }
+  .stat-card {
+    flex: 1; min-width: 80px; text-align: center;
+    background: rgba(30, 41, 59, 0.5); border: 1px solid rgba(148, 163, 184, 0.08);
+    border-radius: 12px; padding: 12px 8px;
+  }
+  .stat-card .num {
+    font-size: 1.6rem; font-weight: 800; font-variant-numeric: tabular-nums;
+    background: linear-gradient(135deg, #f97316, #fbbf24);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+  }
+  .stat-card .label-text { font-size: 0.65rem; color: #64748b; text-transform: uppercase; letter-spacing: 0.08em; font-weight: 600; margin-top: 2px; }
+  .timer-card {
+    text-align: center; background: rgba(30, 41, 59, 0.5); border: 1px solid rgba(148, 163, 184, 0.08);
+    border-radius: 12px; padding: 12px 20px;
+  }
+  .timer-card .timer-num {
+    font-size: 1.6rem; font-weight: 800; font-variant-numeric: tabular-nums; color: #94a3b8;
+  }
+  .timer-card .timer-num.warning { color: #ef4444; animation: timer-pulse 1s ease-in-out infinite; }
+  @keyframes timer-pulse { 50% { opacity: 0.6; } }
+  .timer-card .label-text { font-size: 0.65rem; color: #64748b; text-transform: uppercase; letter-spacing: 0.08em; font-weight: 600; margin-top: 2px; }
+
+  /* Progress Bar */
+  .progress-wrap {
+    height: 6px; background: rgba(30, 41, 59, 0.6); border-radius: 3px;
+    margin-bottom: 16px; overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%; border-radius: 3px; transition: width 0.4s ease;
+    background: linear-gradient(90deg, #f97316, #fbbf24);
+    box-shadow: 0 0 12px rgba(249, 115, 22, 0.4);
+  }
+
+  /* Controls */
+  .controls { display: flex; gap: 10px; margin-bottom: 12px; flex-wrap: wrap; align-items: center; }
+  .controls input {
+    flex: 1; min-width: 200px; padding: 14px 18px; border-radius: 12px;
+    border: 2px solid rgba(148, 163, 184, 0.1);
+    background: rgba(15, 23, 42, 0.6); color: #e2e8f0; font-size: 1rem;
+    font-family: inherit; outline: none; transition: all 0.2s ease;
+  }
+  .controls input::placeholder { color: #475569; }
+  .controls input:focus { border-color: #f97316; box-shadow: 0 0 0 3px rgba(249, 115, 22, 0.15); }
+  .controls input.correct {
+    border-color: #22c55e; background: rgba(34, 197, 94, 0.08);
+    box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.15);
+  }
+  .controls input.wrong { border-color: #ef4444; animation: shake 0.4s; }
+  @keyframes shake {
+    0%,100% { transform: translateX(0); }
+    25% { transform: translateX(-6px); }
+    75% { transform: translateX(6px); }
+  }
+
+  /* Filter Bar */
+  .filter-bar { display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap; align-items: center; }
+  .filter-bar select {
+    padding: 8px 12px; border-radius: 8px; background: rgba(15, 23, 42, 0.6); color: #e2e8f0;
+    border: 1px solid rgba(148, 163, 184, 0.1); font-size: 0.85rem; font-family: inherit;
+    cursor: pointer;
+  }
+  .filter-bar select:focus { outline: none; border-color: #f97316; }
+  .filter-bar label {
+    padding: 8px 12px; border-radius: 8px; background: rgba(15, 23, 42, 0.6); color: #94a3b8;
+    border: 1px solid rgba(148, 163, 184, 0.1); font-size: 0.85rem;
+    cursor: pointer; display: flex; align-items: center; gap: 6px; user-select: none;
+  }
+
+  /* Table */
+  .table-wrap {
+    background: rgba(30, 41, 59, 0.3); border: 1px solid rgba(148, 163, 184, 0.06);
+    border-radius: 14px; overflow: hidden;
+  }
+  table { width: 100%; border-collapse: collapse; }
+  thead th {
+    position: sticky; top: 0; background: rgba(15, 23, 42, 0.95); padding: 12px 12px;
+    text-align: left; font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.08em;
+    color: #64748b; font-weight: 600; border-bottom: 1px solid rgba(148, 163, 184, 0.08); z-index: 1;
+  }
+  tbody tr {
+    border-bottom: 1px solid rgba(148, 163, 184, 0.04);
+    transition: all 0.15s ease; border-left: 3px solid transparent;
+  }
+  tbody tr:nth-child(even) { background: rgba(30, 41, 59, 0.15); }
+  tbody tr:hover { background: rgba(51, 65, 85, 0.2); }
+  tbody tr.found { background: rgba(34, 197, 94, 0.06); border-left-color: #22c55e; }
+  tbody tr.found td:first-child { color: #4ade80; font-weight: 700; }
+  tbody tr.revealed { background: rgba(239, 68, 68, 0.06); border-left-color: #ef4444; }
+  tbody tr.revealed td:first-child { color: #f87171; }
+  td { padding: 10px 12px; font-size: 0.88rem; }
+  td.player-name { min-width: 160px; letter-spacing: 0.3px; font-weight: 500; }
+  td.player-name.hidden-name { color: rgba(148, 163, 184, 0.12); user-select: none; font-weight: 400; }
+  .all-star-years { font-size: 0.75rem; color: #94a3b8; font-variant-numeric: tabular-nums; }
+  .hint-text { color: #fbbf24; font-size: 0.75rem; font-variant-numeric: tabular-nums; }
+  .draft-pick { color: #94a3b8; font-size: 0.8rem; }
+  .sort-btn { cursor: pointer; user-select: none; transition: color 0.15s; }
+  .sort-btn:hover { color: #f97316; }
+
+  /* End Screen */
+  .end-screen { text-align: center; padding: 40px 20px; }
+  .end-screen .score {
+    font-size: 3.5rem; font-weight: 900; letter-spacing: -0.03em;
+    animation: score-in 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  @keyframes score-in { 0% { transform: scale(0.5); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+  .score-great { background: linear-gradient(135deg, #22c55e, #4ade80); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+  .score-good { background: linear-gradient(135deg, #f97316, #fbbf24); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+  .score-ok { background: linear-gradient(135deg, #eab308, #fbbf24); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+  .score-low { background: linear-gradient(135deg, #ef4444, #f87171); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+  .end-screen .grade { font-size: 1.2rem; margin: 8px 0 4px; color: #94a3b8; font-weight: 500; }
+  .end-screen .time-text { color: #64748b; font-size: 0.85rem; margin-bottom: 24px; }
+
+  /* Toast */
+  .toast {
+    position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(10px);
+    background: linear-gradient(135deg, #22c55e, #16a34a); color: #fff;
+    padding: 12px 28px; border-radius: 12px; font-weight: 600; font-size: 0.95rem;
+    opacity: 0; transition: all 0.3s ease; pointer-events: none; z-index: 10;
+    box-shadow: 0 8px 32px rgba(34, 197, 94, 0.3);
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  .toast.error { background: linear-gradient(135deg, #f97316, #ea580c); box-shadow: 0 8px 32px rgba(249, 115, 22, 0.3); }
+
+  /* Mobile Cards */
+  .cards-view { display: none; }
+  .team-group-header {
+    font-size: 0.75rem; font-weight: 700; color: #f97316; text-transform: uppercase;
+    letter-spacing: 0.06em; padding: 14px 0 6px; margin-top: 4px;
+    border-bottom: 1px solid rgba(249, 115, 22, 0.15);
+  }
+  .team-group-header:first-child { margin-top: 0; }
+  .player-card {
+    padding: 10px 12px; border-left: 3px solid transparent;
+    border-bottom: 1px solid rgba(148, 163, 184, 0.05);
+    transition: all 0.15s ease;
+  }
+  .player-card .pc-name {
+    font-size: 0.9rem; font-weight: 500; color: rgba(148, 163, 184, 0.12); user-select: none;
+  }
+  .player-card .pc-meta { font-size: 0.75rem; color: #94a3b8; margin-top: 2px; }
+  .player-card .pc-years { font-size: 0.7rem; color: #7a8ba3; margin-top: 1px; }
+  .player-card .pc-years.hint-text { color: #fbbf24; }
+  .player-card.found { background: rgba(34, 197, 94, 0.06); border-left-color: #22c55e; }
+  .player-card.found .pc-name { color: #4ade80; font-weight: 700; user-select: auto; }
+  .player-card.revealed { background: rgba(239, 68, 68, 0.06); border-left-color: #ef4444; }
+  .player-card.revealed .pc-name { color: #f87171; user-select: auto; }
+
+  /* Mobile */
+  @media (max-width: 600px) {
+    .container { padding: 8px 10px; }
+
+    /* Hide header during quiz to save space */
+    .quiz-active .header { display: none; }
+
+    .header { padding: 6px 0 2px; }
+    .header-icon { font-size: 1.6rem; margin-bottom: 2px; }
+    h1 { font-size: 1.3rem; }
+    .subtitle { font-size: 0.75rem; margin-top: 1px; }
+    .start-screen { padding: 16px 0; }
+    .start-screen .card { padding: 18px 14px; }
+    .start-screen p { font-size: 0.82rem; }
+    .config-section { gap: 10px; margin-top: 14px; padding-top: 14px; }
+    .config-group { padding: 6px 10px; }
+
+    .stats-bar { gap: 4px; margin-bottom: 2px; }
+    .stat-card { min-width: 0; flex: 1; padding: 6px 2px; border-radius: 8px; }
+    .stat-card .num { font-size: 1rem; }
+    .stat-card .label-text { font-size: 0.5rem; }
+    .timer-card { padding: 6px 8px; border-radius: 8px; }
+    .timer-card .timer-num { font-size: 1rem; }
+    .timer-card .label-text { font-size: 0.5rem; }
+
+    .progress-wrap { height: 4px; margin-bottom: 8px; }
+
+    .controls { gap: 6px; margin-bottom: 8px; }
+    /* 16px font prevents iOS from zooming in when focusing the input */
+    .controls input { min-width: 0; flex: 1; padding: 10px 12px; font-size: 16px; border-radius: 10px; }
+    .btn-group button { padding: 10px 12px; font-size: 0.78rem; }
+
+    .filter-bar { gap: 6px; margin-bottom: 10px; }
+    .filter-bar select { padding: 5px 8px; font-size: 16px; }
+    .filter-bar label { padding: 5px 8px; font-size: 0.78rem; }
+
+    .table-wrap { display: none; }
+    .cards-view { display: block; }
+
+    .player-card { padding: 8px 10px; }
+    .team-group-header { padding: 10px 0 4px; font-size: 0.7rem; }
+
+    .btn-start { padding: 14px 36px; font-size: 1rem; }
+    .end-screen { padding: 24px 10px; }
+    .end-screen .score { font-size: 2.2rem; }
+    .end-screen .grade { font-size: 0.95rem; }
+
+    .toast { bottom: auto; top: 60px; transform: translateX(-50%) translateY(-10px); }
+    .toast.show { transform: translateX(-50%) translateY(0); }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <div class="header-icon">&#127936;</div>
+    <h1>NBA All-Star Draft Quiz</h1>
+    <p class="subtitle">Name every NBA All-Star (2016&ndash;2026) by the team that drafted them</p>
+  </div>
+
+  <div id="start-screen" class="start-screen">
+    <div class="card">
+      <h2>How It Works</h2>
+      <p>You'll see a table of all NBA All-Stars since 2016, grouped by the team that drafted them. Type player names to fill in the blanks &mdash; you need at least 70% of the name.</p>
+      <p>Use hints to reveal All-Star years. 8 minutes on the clock. Good luck!</p>
+      <div class="config-section">
+        <div class="config-group">
+          <label>Draft years</label>
+          <select id="opt-draft-from"></select>
+          <span style="color:#475569">&mdash;</span>
+          <select id="opt-draft-to"></select>
+        </div>
+        <div class="config-group">
+          <input type="checkbox" id="opt-undrafted" checked>
+          <label for="opt-undrafted">Include undrafted</label>
+        </div>
+      </div>
+    </div>
+    <button class="btn-start" onclick="startQuiz()">Start Quiz</button>
+  </div>
+
+  <div id="quiz-screen" style="display:none">
+    <div class="stats-bar">
+      <div class="stat-card"><div class="num" id="found-count">0</div><div class="label-text">Found</div></div>
+      <div class="stat-card"><div class="num" id="remaining-count">0</div><div class="label-text">Remaining</div></div>
+      <div class="stat-card"><div class="num" id="total-count">0</div><div class="label-text">Total</div></div>
+      <div class="timer-card"><div class="timer-num" id="timer">8:00</div><div class="label-text">Time</div></div>
+    </div>
+    <div class="progress-wrap"><div class="progress-fill" id="progress-bar" style="width:0%"></div></div>
+    <div class="controls">
+      <input type="text" id="guess-input" placeholder="Type a player name..." autocomplete="off" autofocus>
+      <div class="btn-group">
+        <button class="btn-hint" onclick="giveHint()">Hint</button>
+        <button class="btn-give-up" onclick="giveUp()">Give Up</button>
+      </div>
+    </div>
+    <div class="filter-bar">
+      <select id="team-filter" onchange="renderTable()">
+        <option value="all">All Teams</option>
+      </select>
+      <label><input type="checkbox" id="hide-found" onchange="renderTable()"> Hide found</label>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th class="sort-btn" onclick="sortBy('name')">Player</th>
+            <th class="sort-btn" onclick="sortBy('draftTeam')">Draft Team</th>
+            <th class="sort-btn" onclick="sortBy('draftYear')">Draft Year</th>
+            <th>Pick</th>
+            <th>All-Star Years</th>
+          </tr>
+        </thead>
+        <tbody id="table-body"></tbody>
+      </table>
+    </div>
+    <div class="cards-view" id="cards-view"></div>
+  </div>
+
+  <div id="end-screen" class="end-screen" style="display:none">
+    <div class="header-icon" style="font-size:2rem;margin-bottom:4px">&#127936;</div>
+    <div class="score" id="final-score"></div>
+    <div class="grade" id="final-grade"></div>
+    <p class="time-text" id="final-time"></p>
+    <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap">
+      <button class="btn-start" onclick="shareScore()">Share Score</button>
+      <button class="btn-hint" onclick="location.reload()">Play Again</button>
+      <button class="btn-hint" onclick="showAnswers()">Show Answers</button>
+    </div>
+    <div class="table-wrap" style="margin-top:24px">
+      <table>
+        <thead>
+          <tr><th>Player</th><th>Draft Team</th><th>Draft</th><th>Pick</th><th>All-Star Years</th></tr>
+        </thead>
+        <tbody id="end-table-body"></tbody>
+      </table>
+    </div>
+    <div class="cards-view" id="end-cards-view" style="margin-top:24px"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const PLAYERS = [
+  {name:"Al Horford",draftTeam:"Atlanta Hawks",draftYear:2007,draftPick:3,allStarYears:[2016,2018]},
+  {name:"Alperen Sengun",draftTeam:"Oklahoma City Thunder",draftYear:2021,draftPick:16,allStarYears:[2025,2026]},
+  {name:"Andre Drummond",draftTeam:"Detroit Pistons",draftYear:2012,draftPick:9,allStarYears:[2016,2018]},
+  {name:"Andrew Wiggins",draftTeam:"Cleveland Cavaliers",draftYear:2014,draftPick:1,allStarYears:[2022]},
+  {name:"Anthony Davis",draftTeam:"New Orleans Hornets",draftYear:2012,draftPick:1,allStarYears:[2016,2017,2018,2019,2020,2024]},
+  {name:"Anthony Edwards",draftTeam:"Minnesota Timberwolves",draftYear:2020,draftPick:1,allStarYears:[2023,2024,2026]},
+  {name:"Bam Adebayo",draftTeam:"Miami Heat",draftYear:2017,draftPick:14,allStarYears:[2020,2023,2024]},
+  {name:"Ben Simmons",draftTeam:"Philadelphia 76ers",draftYear:2016,draftPick:1,allStarYears:[2019,2020,2021]},
+  {name:"Blake Griffin",draftTeam:"Los Angeles Clippers",draftYear:2009,draftPick:1,allStarYears:[2019]},
+  {name:"Bradley Beal",draftTeam:"Washington Wizards",draftYear:2012,draftPick:3,allStarYears:[2018,2019,2021]},
+  {name:"Brandon Ingram",draftTeam:"Los Angeles Lakers",draftYear:2016,draftPick:2,allStarYears:[2020,2026]},
+  {name:"Cade Cunningham",draftTeam:"Detroit Pistons",draftYear:2021,draftPick:1,allStarYears:[2025,2026]},
+  {name:"Carmelo Anthony",draftTeam:"Denver Nuggets",draftYear:2003,draftPick:3,allStarYears:[2016,2017]},
+  {name:"Chet Holmgren",draftTeam:"Oklahoma City Thunder",draftYear:2022,draftPick:2,allStarYears:[2026]},
+  {name:"Chris Paul",draftTeam:"New Orleans Hornets",draftYear:2005,draftPick:4,allStarYears:[2016,2020,2021,2022]},
+  {name:"D'Angelo Russell",draftTeam:"Los Angeles Lakers",draftYear:2015,draftPick:2,allStarYears:[2019]},
+  {name:"Damian Lillard",draftTeam:"Portland Trail Blazers",draftYear:2012,draftPick:6,allStarYears:[2018,2019,2020,2021,2023,2024,2025]},
+  {name:"Darius Garland",draftTeam:"Cleveland Cavaliers",draftYear:2019,draftPick:5,allStarYears:[2022,2025]},
+  {name:"De'Aaron Fox",draftTeam:"Sacramento Kings",draftYear:2017,draftPick:5,allStarYears:[2023,2026]},
+  {name:"DeAndre Jordan",draftTeam:"Los Angeles Clippers",draftYear:2008,draftPick:35,allStarYears:[2017]},
+  {name:"DeMar DeRozan",draftTeam:"Toronto Raptors",draftYear:2009,draftPick:9,allStarYears:[2016,2017,2018,2022,2023]},
+  {name:"DeMarcus Cousins",draftTeam:"Sacramento Kings",draftYear:2010,draftPick:5,allStarYears:[2016,2017,2018]},
+  {name:"Dejounte Murray",draftTeam:"San Antonio Spurs",draftYear:2016,draftPick:29,allStarYears:[2022]},
+  {name:"Deni Avdija",draftTeam:"Washington Wizards",draftYear:2020,draftPick:9,allStarYears:[2026]},
+  {name:"Devin Booker",draftTeam:"Phoenix Suns",draftYear:2015,draftPick:13,allStarYears:[2020,2022,2024,2026]},
+  {name:"Dirk Nowitzki",draftTeam:"Milwaukee Bucks",draftYear:1998,draftPick:9,allStarYears:[2019]},
+  {name:"Domantas Sabonis",draftTeam:"Orlando Magic",draftYear:2016,draftPick:11,allStarYears:[2020,2021,2023]},
+  {name:"Donovan Mitchell",draftTeam:"Denver Nuggets",draftYear:2017,draftPick:13,allStarYears:[2020,2021,2022,2023,2024,2025,2026]},
+  {name:"Draymond Green",draftTeam:"Golden State Warriors",draftYear:2012,draftPick:35,allStarYears:[2016,2017,2018]},
+  {name:"Dwyane Wade",draftTeam:"Miami Heat",draftYear:2003,draftPick:5,allStarYears:[2016,2019]},
+  {name:"Evan Mobley",draftTeam:"Cleveland Cavaliers",draftYear:2021,draftPick:3,allStarYears:[2025]},
+  {name:"Fred VanVleet",draftTeam:"Undrafted",draftYear:null,draftPick:null,allStarYears:[2022],undrafted:true},
+  {name:"Giannis Antetokounmpo",draftTeam:"Milwaukee Bucks",draftYear:2013,draftPick:15,allStarYears:[2017,2018,2019,2020,2021,2022,2023,2024,2026]},
+  {name:"Goran Dragic",draftTeam:"San Antonio Spurs",draftYear:2008,draftPick:45,allStarYears:[2018]},
+  {name:"Gordon Hayward",draftTeam:"Utah Jazz",draftYear:2010,draftPick:9,allStarYears:[2017]},
+  {name:"Isaiah Thomas",draftTeam:"Sacramento Kings",draftYear:2011,draftPick:60,allStarYears:[2016,2017]},
+  {name:"Ja Morant",draftTeam:"Memphis Grizzlies",draftYear:2019,draftPick:2,allStarYears:[2022,2023]},
+  {name:"Jalen Brunson",draftTeam:"Dallas Mavericks",draftYear:2018,draftPick:33,allStarYears:[2024,2025,2026]},
+  {name:"Jalen Duren",draftTeam:"Charlotte Hornets",draftYear:2022,draftPick:13,allStarYears:[2026]},
+  {name:"Jalen Johnson",draftTeam:"Atlanta Hawks",draftYear:2021,draftPick:20,allStarYears:[2026]},
+  {name:"Jalen Williams",draftTeam:"Oklahoma City Thunder",draftYear:2022,draftPick:12,allStarYears:[2025]},
+  {name:"Jamal Murray",draftTeam:"Denver Nuggets",draftYear:2016,draftPick:7,allStarYears:[2026]},
+  {name:"James Harden",draftTeam:"Oklahoma City Thunder",draftYear:2009,draftPick:3,allStarYears:[2016,2017,2018,2019,2020,2021,2025]},
+  {name:"Jaren Jackson Jr.",draftTeam:"Memphis Grizzlies",draftYear:2018,draftPick:4,allStarYears:[2023,2025]},
+  {name:"Jarrett Allen",draftTeam:"Brooklyn Nets",draftYear:2017,draftPick:22,allStarYears:[2022]},
+  {name:"Jaylen Brown",draftTeam:"Boston Celtics",draftYear:2016,draftPick:3,allStarYears:[2021,2023,2024,2025,2026]},
+  {name:"Jayson Tatum",draftTeam:"Boston Celtics",draftYear:2017,draftPick:3,allStarYears:[2020,2021,2022,2023,2024,2025]},
+  {name:"Jimmy Butler",draftTeam:"Chicago Bulls",draftYear:2011,draftPick:30,allStarYears:[2017,2018,2020,2022]},
+  {name:"Joel Embiid",draftTeam:"Philadelphia 76ers",draftYear:2014,draftPick:3,allStarYears:[2018,2019,2020,2021,2022,2023,2024]},
+  {name:"John Wall",draftTeam:"Washington Wizards",draftYear:2010,draftPick:1,allStarYears:[2016,2017,2018]},
+  {name:"Jrue Holiday",draftTeam:"Philadelphia 76ers",draftYear:2009,draftPick:17,allStarYears:[2023]},
+  {name:"Julius Randle",draftTeam:"Los Angeles Lakers",draftYear:2014,draftPick:7,allStarYears:[2021,2023,2024]},
+  {name:"Karl-Anthony Towns",draftTeam:"Minnesota Timberwolves",draftYear:2015,draftPick:1,allStarYears:[2018,2019,2022,2024,2025,2026]},
+  {name:"Kawhi Leonard",draftTeam:"Indiana Pacers",draftYear:2011,draftPick:15,allStarYears:[2016,2017,2019,2020,2021,2024,2026]},
+  {name:"Kemba Walker",draftTeam:"Charlotte Bobcats",draftYear:2011,draftPick:9,allStarYears:[2017,2018,2019,2020]},
+  {name:"Kevin Durant",draftTeam:"Seattle SuperSonics",draftYear:2007,draftPick:2,allStarYears:[2016,2017,2018,2019,2024,2025,2026]},
+  {name:"Kevin Love",draftTeam:"Memphis Grizzlies",draftYear:2008,draftPick:5,allStarYears:[2017,2018]},
+  {name:"Khris Middleton",draftTeam:"Detroit Pistons",draftYear:2012,draftPick:39,allStarYears:[2019,2020,2022]},
+  {name:"Klay Thompson",draftTeam:"Golden State Warriors",draftYear:2011,draftPick:11,allStarYears:[2016,2017,2018,2019]},
+  {name:"Kobe Bryant",draftTeam:"Charlotte Hornets",draftYear:1996,draftPick:13,allStarYears:[2016]},
+  {name:"Kristaps Porzingis",draftTeam:"New York Knicks",draftYear:2015,draftPick:4,allStarYears:[2018]},
+  {name:"Kyle Lowry",draftTeam:"Memphis Grizzlies",draftYear:2006,draftPick:24,allStarYears:[2016,2017,2018,2019,2020]},
+  {name:"Kyrie Irving",draftTeam:"Cleveland Cavaliers",draftYear:2011,draftPick:1,allStarYears:[2017,2018,2019,2021,2023,2025]},
+  {name:"LaMarcus Aldridge",draftTeam:"Chicago Bulls",draftYear:2006,draftPick:2,allStarYears:[2016,2018,2019]},
+  {name:"LaMelo Ball",draftTeam:"Charlotte Hornets",draftYear:2020,draftPick:3,allStarYears:[2022]},
+  {name:"Lauri Markkanen",draftTeam:"Minnesota Timberwolves",draftYear:2017,draftPick:7,allStarYears:[2023]},
+  {name:"LeBron James",draftTeam:"Cleveland Cavaliers",draftYear:2003,draftPick:1,allStarYears:[2016,2017,2018,2019,2020,2021,2022,2023,2024,2026]},
+  {name:"Luka Doncic",draftTeam:"Atlanta Hawks",draftYear:2018,draftPick:3,allStarYears:[2020,2021,2022,2023,2024,2026]},
+  {name:"Marc Gasol",draftTeam:"Los Angeles Lakers",draftYear:2007,draftPick:48,allStarYears:[2017]},
+  {name:"Mike Conley",draftTeam:"Memphis Grizzlies",draftYear:2007,draftPick:4,allStarYears:[2021]},
+  {name:"Nikola Jokic",draftTeam:"Denver Nuggets",draftYear:2014,draftPick:41,allStarYears:[2019,2020,2021,2022,2023,2024,2025,2026]},
+  {name:"Nikola Vucevic",draftTeam:"Philadelphia 76ers",draftYear:2011,draftPick:16,allStarYears:[2019,2021]},
+  {name:"Norman Powell",draftTeam:"Milwaukee Bucks",draftYear:2015,draftPick:46,allStarYears:[2026]},
+  {name:"Paolo Banchero",draftTeam:"Orlando Magic",draftYear:2022,draftPick:1,allStarYears:[2024]},
+  {name:"Pascal Siakam",draftTeam:"Toronto Raptors",draftYear:2016,draftPick:27,allStarYears:[2020,2023,2025,2026]},
+  {name:"Pau Gasol",draftTeam:"Atlanta Hawks",draftYear:2001,draftPick:3,allStarYears:[2016]},
+  {name:"Paul George",draftTeam:"Indiana Pacers",draftYear:2010,draftPick:10,allStarYears:[2016,2017,2018,2019,2021,2023,2024]},
+  {name:"Paul Millsap",draftTeam:"Utah Jazz",draftYear:2006,draftPick:47,allStarYears:[2016,2017]},
+  {name:"Rudy Gobert",draftTeam:"Denver Nuggets",draftYear:2013,draftPick:27,allStarYears:[2020,2021,2022]},
+  {name:"Russell Westbrook",draftTeam:"Seattle SuperSonics",draftYear:2008,draftPick:4,allStarYears:[2016,2017,2018,2019,2020]},
+  {name:"Scottie Barnes",draftTeam:"Toronto Raptors",draftYear:2021,draftPick:4,allStarYears:[2024,2026]},
+  {name:"Shai Gilgeous-Alexander",draftTeam:"Charlotte Hornets",draftYear:2018,draftPick:11,allStarYears:[2023,2024,2025,2026]},
+  {name:"Stephen Curry",draftTeam:"Golden State Warriors",draftYear:2009,draftPick:7,allStarYears:[2016,2017,2018,2019,2021,2022,2024,2025,2026]},
+  {name:"Trae Young",draftTeam:"Dallas Mavericks",draftYear:2018,draftPick:5,allStarYears:[2020,2022,2024,2025]},
+  {name:"Tyler Herro",draftTeam:"Miami Heat",draftYear:2019,draftPick:13,allStarYears:[2025]},
+  {name:"Tyrese Haliburton",draftTeam:"Sacramento Kings",draftYear:2020,draftPick:12,allStarYears:[2023,2024]},
+  {name:"Tyrese Maxey",draftTeam:"Philadelphia 76ers",draftYear:2020,draftPick:21,allStarYears:[2024,2026]},
+  {name:"Victor Oladipo",draftTeam:"Orlando Magic",draftYear:2013,draftPick:2,allStarYears:[2018]},
+  {name:"Victor Wembanyama",draftTeam:"San Antonio Spurs",draftYear:2023,draftPick:1,allStarYears:[2025,2026]},
+  {name:"Zach LaVine",draftTeam:"Minnesota Timberwolves",draftYear:2014,draftPick:13,allStarYears:[2021,2022]},
+  {name:"Zion Williamson",draftTeam:"New Orleans Pelicans",draftYear:2019,draftPick:1,allStarYears:[2021]}
+];
+
+let activePlayers = [];
+let found = new Set();
+let revealed = new Set();
+let hinted = new Set();
+let timerInterval;
+let secondsLeft = 480;
+let sortCol = 'draftTeam';
+let sortDir = 1;
+let quizOver = false;
+
+(function initDraftYearSelects() {
+  const draftYears = PLAYERS.filter(p => p.draftYear).map(p => p.draftYear);
+  const min = Math.min(...draftYears);
+  const max = Math.max(...draftYears);
+  const fromSel = document.getElementById('opt-draft-from');
+  const toSel = document.getElementById('opt-draft-to');
+  for (let y = min; y <= max; y++) {
+    fromSel.innerHTML += `<option value="${y}">${y}</option>`;
+    toSel.innerHTML += `<option value="${y}">${y}</option>`;
+  }
+  fromSel.value = Math.max(min, 2016);
+  toSel.value = max;
+})();
+
+function normalize(s) {
+  return s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z ]/g, '').trim();
+}
+
+function fuzzyMatch(guess, fullName) {
+  const g = normalize(guess);
+  const n = normalize(fullName);
+  if (g.length < 3) return false;
+
+  const nNoSpaces = n.replace(/ /g, '');
+  const gNoSpaces = g.replace(/ /g, '');
+  if (gNoSpaces.length < Math.ceil(nNoSpaces.length * 0.7)) return false;
+
+  const parts = n.split(' ');
+  const first = parts[0];
+  const last = parts.slice(1).join(' ');
+  const gParts = g.split(/\s+/);
+
+  if (g === n) return true;
+
+  if (gParts.length === 1) {
+    if (g === first || g === last) return true;
+    return false;
+  }
+
+  const gFirst = gParts[0];
+  const gLast = gParts.slice(1).join(' ');
+
+  const fwd = first.startsWith(gFirst) && last.startsWith(gLast);
+  const rev = first.startsWith(gLast) && last.startsWith(gFirst);
+
+  return fwd || rev;
+}
+
+function startQuiz() {
+  const includeUndrafted = document.getElementById('opt-undrafted').checked;
+  const draftFrom = parseInt(document.getElementById('opt-draft-from').value);
+  const draftTo = parseInt(document.getElementById('opt-draft-to').value);
+  activePlayers = PLAYERS.filter(p => {
+    if (p.undrafted) return includeUndrafted;
+    return p.draftYear >= draftFrom && p.draftYear <= draftTo;
+  });
+  found = new Set();
+  revealed = new Set();
+  hinted = new Set();
+  secondsLeft = 480;
+  quizOver = false;
+
+  document.getElementById('start-screen').style.display = 'none';
+  document.getElementById('quiz-screen').style.display = 'block';
+  document.getElementById('end-screen').style.display = 'none';
+  document.body.classList.add('quiz-active');
+
+  const teams = [...new Set(activePlayers.map(p => p.draftTeam))].sort();
+  const sel = document.getElementById('team-filter');
+  sel.innerHTML = '<option value="all">All Teams (' + activePlayers.length + ')</option>';
+  teams.forEach(t => {
+    const count = activePlayers.filter(p => p.draftTeam === t).length;
+    sel.innerHTML += `<option value="${t}">${t} (${count})</option>`;
+  });
+
+  updateStats();
+  renderTable();
+  updateTimer();
+  timerInterval = setInterval(tick, 1000);
+
+  const input = document.getElementById('guess-input');
+  input.value = '';
+  input.focus();
+  input.addEventListener('input', onInput);
+}
+
+let inputCooldown = false;
+
+function onInput(e) {
+  if (quizOver || inputCooldown) return;
+  const val = e.target.value;
+  const matches = activePlayers.filter(p => !found.has(p.name) && fuzzyMatch(val, p.name));
+  if (matches.length === 1) {
+    const player = matches[0];
+    found.add(player.name);
+    inputCooldown = true;
+    e.target.value = '';
+    e.target.classList.add('correct');
+    setTimeout(() => {
+      e.target.classList.remove('correct');
+      inputCooldown = false;
+    }, 1000);
+    showToast(player.name + '!');
+    updateStats();
+    renderTable();
+    if (found.size === activePlayers.length) endQuiz(true);
+  }
+}
+
+function giveHint() {
+  if (quizOver) return;
+  const filter = document.getElementById('team-filter').value;
+  let remaining = activePlayers.filter(p => !found.has(p.name) && !hinted.has(p.name));
+  if (filter !== 'all') remaining = remaining.filter(p => p.draftTeam === filter);
+  if (remaining.length === 0) return;
+  const player = remaining[Math.floor(Math.random() * remaining.length)];
+  hinted.add(player.name);
+  renderTable();
+  showToast('Hint: check the All-Star years column', true);
+}
+
+function giveUp() {
+  if (quizOver) return;
+  endQuiz(false);
+}
+
+function tick() {
+  secondsLeft--;
+  updateTimer();
+  if (secondsLeft <= 0) endQuiz(false);
+}
+
+function updateTimer() {
+  const m = Math.floor(secondsLeft / 60);
+  const s = secondsLeft % 60;
+  const el = document.getElementById('timer');
+  el.textContent = m + ':' + String(s).padStart(2, '0');
+  el.classList.toggle('warning', secondsLeft <= 60);
+}
+
+function updateStats() {
+  document.getElementById('found-count').textContent = found.size;
+  document.getElementById('remaining-count').textContent = activePlayers.length - found.size;
+  document.getElementById('total-count').textContent = activePlayers.length;
+  const pct = activePlayers.length ? (found.size / activePlayers.length * 100) : 0;
+  document.getElementById('progress-bar').style.width = pct + '%';
+}
+
+function sortBy(col) {
+  if (sortCol === col) sortDir *= -1;
+  else { sortCol = col; sortDir = 1; }
+  renderTable();
+}
+
+function renderTable() {
+  const filter = document.getElementById('team-filter').value;
+  const hideFound = document.getElementById('hide-found').checked;
+  let players = [...activePlayers];
+  if (filter !== 'all') players = players.filter(p => p.draftTeam === filter);
+  if (hideFound) players = players.filter(p => !found.has(p.name));
+
+  players.sort((a, b) => {
+    let av = a[sortCol], bv = b[sortCol];
+    if (av == null) av = '';
+    if (bv == null) bv = '';
+    if (typeof av === 'string') return av.localeCompare(bv) * sortDir;
+    return (av - bv) * sortDir;
+  });
+
+  const tbody = document.getElementById('table-body');
+  tbody.innerHTML = players.map(p => {
+    const isFound = found.has(p.name);
+    const isRevealed = revealed.has(p.name);
+    const isHinted = hinted.has(p.name);
+    const showName = isFound || isRevealed;
+    const cls = isFound ? 'found' : isRevealed ? 'revealed' : '';
+    const nameCls = showName ? '' : 'hidden-name';
+    const nameText = showName ? p.name : '???';
+    const years = (isFound || isRevealed || isHinted)
+      ? p.allStarYears.join(', ')
+      : p.allStarYears.map(() => '????').join(', ');
+    const yearsClass = isHinted && !isFound && !isRevealed ? 'hint-text' : 'all-star-years';
+    return `<tr class="${cls}">
+      <td class="player-name ${nameCls}">${nameText}</td>
+      <td>${p.draftTeam}</td>
+      <td>${p.draftYear || '—'}</td>
+      <td class="draft-pick">#${p.draftPick || '—'}</td>
+      <td class="${yearsClass}">${years}</td>
+    </tr>`;
+  }).join('');
+
+  // Mobile cards view
+  const cardsDiv = document.getElementById('cards-view');
+  if (!cardsDiv) return;
+  const cardPlayers = [...players].sort((a, b) => a.draftTeam.localeCompare(b.draftTeam) || (a.draftYear || 0) - (b.draftYear || 0));
+  let html = '';
+  let lastTeam = '';
+  cardPlayers.forEach(p => {
+    if (p.draftTeam !== lastTeam) {
+      lastTeam = p.draftTeam;
+      html += `<div class="team-group-header">${p.draftTeam}</div>`;
+    }
+    const isFound = found.has(p.name);
+    const isRevealed = revealed.has(p.name);
+    const isHinted = hinted.has(p.name);
+    const showName = isFound || isRevealed;
+    const cls = isFound ? 'found' : isRevealed ? 'revealed' : '';
+    const nameText = showName ? p.name : '???';
+    const years = (isFound || isRevealed || isHinted)
+      ? p.allStarYears.join(', ')
+      : p.allStarYears.map(() => '????').join(', ');
+    const yearsClass = isHinted && !isFound && !isRevealed ? 'hint-text' : '';
+    const draftInfo = p.draftYear ? `${p.draftYear} · Pick #${p.draftPick}` : 'Undrafted';
+    html += `<div class="player-card ${cls}">
+      <div class="pc-name">${nameText}</div>
+      <div class="pc-meta">${draftInfo}</div>
+      <div class="pc-years ${yearsClass}">${years}</div>
+    </div>`;
+  });
+  cardsDiv.innerHTML = html;
+}
+
+function endQuiz(completed) {
+  quizOver = true;
+  clearInterval(timerInterval);
+  activePlayers.forEach(p => { if (!found.has(p.name)) revealed.add(p.name); });
+
+  const pct = Math.round(found.size / activePlayers.length * 100);
+  const elapsed = 480 - secondsLeft;
+  const em = Math.floor(elapsed / 60);
+  const es = elapsed % 60;
+
+  let grade = '';
+  if (pct === 100) grade = 'PERFECT! You are an NBA encyclopedia!';
+  else if (pct >= 90) grade = 'Elite! You really know your hoops.';
+  else if (pct >= 75) grade = 'Great job! Solid NBA knowledge.';
+  else if (pct >= 50) grade = 'Not bad! Room to grow.';
+  else if (pct >= 25) grade = 'Keep studying those rosters!';
+  else grade = 'Time to watch more basketball!';
+
+  let scoreClass = 'score-low';
+  if (pct >= 90) scoreClass = 'score-great';
+  else if (pct >= 70) scoreClass = 'score-good';
+  else if (pct >= 40) scoreClass = 'score-ok';
+
+  document.getElementById('quiz-screen').style.display = 'none';
+  document.getElementById('end-screen').style.display = 'block';
+  document.body.classList.remove('quiz-active');
+  const scoreEl = document.getElementById('final-score');
+  scoreEl.textContent = found.size + ' / ' + activePlayers.length + ' (' + pct + '%)';
+  scoreEl.className = 'score ' + scoreClass;
+  document.getElementById('final-grade').textContent = grade;
+  document.getElementById('final-time').textContent = completed
+    ? 'Completed in ' + em + 'm ' + es + 's'
+    : 'Time: ' + em + 'm ' + es + 's';
+
+  renderEndTable();
+}
+
+function showAnswers() {
+  renderEndTable(true);
+}
+
+function renderEndTable(showAll) {
+  const sorted = [...activePlayers].sort((a, b) => a.draftTeam.localeCompare(b.draftTeam) || (a.draftYear || 0) - (b.draftYear || 0));
+
+  const tbody = document.getElementById('end-table-body');
+  tbody.innerHTML = sorted.map(p => {
+    const cls = found.has(p.name) ? 'found' : 'revealed';
+    return `<tr class="${cls}">
+      <td class="player-name">${p.name}</td>
+      <td>${p.draftTeam}</td>
+      <td>${p.draftYear || '—'}</td>
+      <td class="draft-pick">#${p.draftPick || '—'}</td>
+      <td class="all-star-years">${p.allStarYears.join(', ')}</td>
+    </tr>`;
+  }).join('');
+
+  const cardsDiv = document.getElementById('end-cards-view');
+  if (!cardsDiv) return;
+  let html = '';
+  let lastTeam = '';
+  sorted.forEach(p => {
+    if (p.draftTeam !== lastTeam) {
+      lastTeam = p.draftTeam;
+      html += `<div class="team-group-header">${p.draftTeam}</div>`;
+    }
+    const cls = found.has(p.name) ? 'found' : 'revealed';
+    const draftInfo = p.draftYear ? `${p.draftYear} · Pick #${p.draftPick}` : 'Undrafted';
+    html += `<div class="player-card ${cls}">
+      <div class="pc-name" style="user-select:auto">${p.name}</div>
+      <div class="pc-meta">${draftInfo}</div>
+      <div class="pc-years">${p.allStarYears.join(', ')}</div>
+    </div>`;
+  });
+  cardsDiv.innerHTML = html;
+}
+
+function shareScore() {
+  const pct = Math.round(found.size / activePlayers.length * 100);
+  const elapsed = 480 - secondsLeft;
+  const em = Math.floor(elapsed / 60);
+  const es = elapsed % 60;
+
+  const filled = Math.round(pct / 10);
+  const bar = '⬛'.repeat(filled) + '⬜'.repeat(10 - filled);
+
+  const draftFrom = document.getElementById('opt-draft-from').value;
+  const draftTo = document.getElementById('opt-draft-to').value;
+
+  let text = '🏀 NBA All-Star Draft Quiz\n';
+  text += 'Drafts ' + draftFrom + '–' + draftTo + '\n';
+  text += found.size + '/' + activePlayers.length + ' (' + pct + '%)\n';
+  text += bar + '\n';
+  text += '⏱️ ' + em + 'm ' + es + 's\n';
+  text += 'https://papaya-manatee-45e6ea.netlify.app/';
+
+  if (navigator.share) {
+    navigator.share({ text }).catch(() => {});
+  } else {
+    navigator.clipboard.writeText(text).then(() => {
+      showToast('Copied to clipboard!');
+    });
+  }
+}
+
+function showToast(msg, isError) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'toast show' + (isError ? ' error' : '');
+  setTimeout(() => t.className = 'toast', 1500);
+}
+</script>
+</body>
+</html>
